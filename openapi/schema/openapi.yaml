@@ -1,0 +1,346 @@
+openapi: 3.1.0
+info:
+  title: ZITADEL Session Service
+  version: 0.0.0
+tags:
+  - name: Sessions
+paths:
+  /v2/sessions:
+    post:
+      operationId: Sessions_create
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSessionResponse'
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+  /v2/sessions/{sessionId}:
+    patch:
+      operationId: Sessions_set
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetSessionResponse'
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSessionRequest'
+components:
+  schemas:
+    Challenges:
+      type: object
+      properties:
+        webAuthN:
+          $ref: '#/components/schemas/WebAuthNChallenge'
+        otpSms:
+          type: string
+        otpEmail:
+          type: string
+    CheckIdpIntent:
+      type: object
+      required:
+        - idpIntentId
+        - idpIntentToken
+      properties:
+        idpIntentId:
+          type: string
+        idpIntentToken:
+          type: string
+    CheckIdpIntentUpdate:
+      type: object
+      properties:
+        idpIntentId:
+          type: string
+        idpIntentToken:
+          type: string
+    CheckOtp:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+    CheckOtpUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+    CheckPassword:
+      type: object
+      required:
+        - password
+      properties:
+        password:
+          type: string
+    CheckPasswordUpdate:
+      type: object
+      properties:
+        password:
+          type: string
+    CheckRecoveryCode:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+    CheckRecoveryCodeUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+    CheckTotp:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+    CheckTotpUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+    CheckUser:
+      type: object
+      properties:
+        userId:
+          type: string
+        loginName:
+          type: string
+    CheckWebAuthN:
+      type: object
+      properties:
+        credentialAssertionData:
+          type: object
+          unevaluatedProperties: {}
+    Checks:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/CheckUser'
+        password:
+          $ref: '#/components/schemas/CheckPassword'
+        webAuthN:
+          $ref: '#/components/schemas/CheckWebAuthN'
+        idpIntent:
+          $ref: '#/components/schemas/CheckIdpIntent'
+        totp:
+          $ref: '#/components/schemas/CheckTotp'
+        otpSms:
+          $ref: '#/components/schemas/CheckOtp'
+        otpEmail:
+          $ref: '#/components/schemas/CheckOtp'
+        recoveryCode:
+          $ref: '#/components/schemas/CheckRecoveryCode'
+    ChecksUpdate:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/CheckUser'
+        password:
+          $ref: '#/components/schemas/CheckPasswordUpdate'
+        webAuthN:
+          $ref: '#/components/schemas/CheckWebAuthN'
+        idpIntent:
+          $ref: '#/components/schemas/CheckIdpIntentUpdate'
+        totp:
+          $ref: '#/components/schemas/CheckTotpUpdate'
+        otpSms:
+          $ref: '#/components/schemas/CheckOtpUpdate'
+        otpEmail:
+          $ref: '#/components/schemas/CheckOtpUpdate'
+        recoveryCode:
+          $ref: '#/components/schemas/CheckRecoveryCodeUpdate'
+    CreateSessionRequest:
+      type: object
+      properties:
+        checks:
+          $ref: '#/components/schemas/Checks'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        challenges:
+          $ref: '#/components/schemas/RequestChallenges'
+        userAgent:
+          $ref: '#/components/schemas/UserAgent'
+        lifetime:
+          type: string
+          format: duration
+    CreateSessionResponse:
+      type: object
+      required:
+        - sessionId
+        - sessionToken
+      properties:
+        details:
+          $ref: '#/components/schemas/Details'
+        sessionId:
+          type: string
+        sessionToken:
+          type: string
+        challenges:
+          $ref: '#/components/schemas/Challenges'
+    Details:
+      type: object
+      required:
+        - sequence
+        - changeDate
+        - resourceOwner
+      properties:
+        sequence:
+          type: integer
+          format: int64
+        changeDate:
+          type: string
+          format: date-time
+        resourceOwner:
+          type: string
+    Metadata:
+      type: object
+      unevaluatedProperties:
+        type: string
+      description: Base64-encoded bytes per value.
+    OtpEmailReturnCode:
+      type: object
+    OtpEmailSendCode:
+      type: object
+      properties:
+        urlTemplate:
+          type: string
+    RequestChallenges:
+      type: object
+      properties:
+        webAuthN:
+          $ref: '#/components/schemas/RequestWebAuthNChallenge'
+        otpSms:
+          $ref: '#/components/schemas/RequestOtpSmsChallenge'
+        otpEmail:
+          $ref: '#/components/schemas/RequestOtpEmailChallenge'
+    RequestChallengesUpdate:
+      type: object
+      properties:
+        webAuthN:
+          $ref: '#/components/schemas/RequestWebAuthNChallengeUpdate'
+        otpSms:
+          $ref: '#/components/schemas/RequestOtpSmsChallengeUpdate'
+        otpEmail:
+          $ref: '#/components/schemas/RequestOtpEmailChallenge'
+    RequestOtpEmailChallenge:
+      type: object
+      properties:
+        sendCode:
+          $ref: '#/components/schemas/OtpEmailSendCode'
+        returnCode:
+          $ref: '#/components/schemas/OtpEmailReturnCode'
+    RequestOtpSmsChallenge:
+      type: object
+      required:
+        - returnCode
+      properties:
+        returnCode:
+          type: boolean
+    RequestOtpSmsChallengeUpdate:
+      type: object
+      properties:
+        returnCode:
+          type: boolean
+    RequestWebAuthNChallenge:
+      type: object
+      required:
+        - domain
+        - userVerificationRequirement
+      properties:
+        domain:
+          type: string
+        userVerificationRequirement:
+          $ref: '#/components/schemas/UserVerificationRequirement'
+    RequestWebAuthNChallengeUpdate:
+      type: object
+      properties:
+        domain:
+          type: string
+        userVerificationRequirement:
+          $ref: '#/components/schemas/UserVerificationRequirement'
+    SetSessionRequest:
+      type: object
+      properties:
+        sessionToken:
+          type: string
+        checks:
+          $ref: '#/components/schemas/ChecksUpdate'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        challenges:
+          $ref: '#/components/schemas/RequestChallengesUpdate'
+        lifetime:
+          type: string
+          format: duration
+    SetSessionResponse:
+      type: object
+      required:
+        - sessionToken
+      properties:
+        details:
+          $ref: '#/components/schemas/Details'
+        sessionToken:
+          type: string
+        challenges:
+          $ref: '#/components/schemas/Challenges'
+    UserAgent:
+      type: object
+      properties:
+        fingerprintId:
+          type: string
+        ip:
+          type: string
+        description:
+          type: string
+        header:
+          type: object
+          unevaluatedProperties:
+            $ref: '#/components/schemas/UserAgentHeaderValues'
+    UserAgentHeaderValues:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          type: array
+          items:
+            type: string
+    UserVerificationRequirement:
+      type: string
+      enum:
+        - USER_VERIFICATION_REQUIREMENT_UNSPECIFIED
+        - USER_VERIFICATION_REQUIREMENT_REQUIRED
+        - USER_VERIFICATION_REQUIREMENT_PREFERRED
+        - USER_VERIFICATION_REQUIREMENT_DISCOURAGED
+    WebAuthNChallenge:
+      type: object
+      properties:
+        publicKeyCredentialRequestOptions:
+          type: object
+          unevaluatedProperties: {}
